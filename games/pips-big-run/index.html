@@ -33,9 +33,14 @@ const CHUNKS=[
  m=>{for(let i=0;i<4;i++)for(let j=0;j<=i;j++)m(4+i,9-j,'B');m(7,5,'o');m.foe(11)},
  m=>{m.gap(3,8);[4,8].forEach(x=>{m(x,8,'B');m(x+1,8,'B');m(x,7,'o')})},
  m=>{m(5,9,'^');m(6,9,'^');[4,5,6,7].forEach(x=>m(x,6,'B'));m(5,5,'o');m(6,5,'o');m.foe(11)},
- m=>{m.foe(5);m.foe(8);m.foe(11);[6,7,8].forEach(x=>m(x,7,'?'))}
+ m=>{m.foe(5);m.foe(8);m.foe(11);[6,7,8].forEach(x=>m(x,7,'?'))},
+ m=>{[3,4,5].forEach(x=>m(x,8,'P'));m(8,6,'?');m(9,6,'o');m.foe(11)},
+ m=>{m.gap(4,4);[3,4,5,6,7,8].forEach(x=>m(x,6,'o'));m(9,7,'B');m.foe(11)},
+ m=>{[4,5,6,7].forEach(x=>m(x,7,'B'));[5,6].forEach(x=>m(x,6,'?'));m.foe(10)},
+ m=>{m(4,9,'^');m(5,9,'^');m(8,8,'P');m(9,8,'P');m(10,8,'P');m.foe(6);m.foe(11)},
+ m=>{[3,4,5,6,7,8,9].forEach(x=>m(x,7,'o'));m(5,5,'?');m(8,5,'?');m.foe(10)}
 ];
-const LEVELS=[[0,1,2,0,1],[2,3,0,4,1,5],[4,3,5,2,3,4,5]];
+const LEVELS=[[0,1,2,0,1],[2,3,0,4,1,5],[4,3,5,2,3,4,5],[6,1,7,2,8,0],[7,3,6,5,8,4],[9,6,7,8,9,5],[2,8,4,9,6,7],[9,5,8,7,6,9]];
 function load(){
   const seq=LEVELS[level];W=(seq.length+2)*14;
   map=Array.from({length:H},(_,y)=>Array(W).fill(y>9?'#':' '));
@@ -52,7 +57,7 @@ function spawn(){p={x:48,y:200,w:18,h:22,vx:0,vy:0,ground:false,face:1};cam=0}
 const solid=(x,y)=>{
   if(x<0||x>=W*T)return true;
   const t=(map[Math.floor(y/T)]||[])[Math.floor(x/T)];
-  return t==='#'||t==='B'||t==='?'||t==='x';
+  return t==='#'||t==='B'||t==='?'||t==='x'||t==='P';
 };
 function move(e){
   e.x+=e.vx;let hit=false;
@@ -121,7 +126,7 @@ function box(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
 function text(s,x,y,size){g.font='bold '+size+'px Trebuchet MS,sans-serif';g.textAlign='center';g.fillStyle='#1d2b53';g.fillText(s,x+2,y+2);g.fillStyle='#fff';g.fillText(s,x,y)}
 function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function draw(){
-  box(0,0,512,288,['#7fd4ff','#ffb27a','#3b3f7a'][level]);
+  box(0,0,512,288,['#7fd4ff','#ffb27a','#3b3f7a','#83d6a2','#f5c36a','#8c9ee8','#d48acb','#77cbd1'][level%8]);
   for(let i=0;i<6;i++)circle(i*130-(cam*.3)%130,270,80,'#4fae7a');
   g.save();g.translate(-Math.round(cam),0);
   const first=Math.floor(cam/T);
@@ -129,6 +134,7 @@ function draw(){
     const t=map[y][x],X=x*T,Y=y*T;
     if(t==='#'){box(X,Y,T,T,'#a0582c');if(y===10)box(X,Y,T,6,'#38b764')}
     if(t==='B'||t==='x'){box(X,Y,T,T,'#5a2e1a');box(X+1,Y+1,T-2,T-2,t==='B'?'#d9773b':'#8a7a6a')}
+    if(t==='P'){box(X,Y,T,T,'#087f45');box(X+2,Y+2,T-4,T-4,'#20b968');box(X-2,Y,T+4,5,'#075d36')}
     if(t==='?'){box(X+1,Y+1,T-2,T-2,'#ffcc33');text('?',X+12,Y+18,16)}
     if(t==='o'){circle(X+12,Y+12,7,'#e89c00');circle(X+12,Y+12,4,'#ffe566')}
     if(t==='^'){g.fillStyle='#ddd';g.beginPath();g.moveTo(X,Y+T);g.lineTo(X+6,Y+8);g.lineTo(X+12,Y+T);g.lineTo(X+18,Y+8);g.lineTo(X+T,Y+T);g.fill()}
@@ -146,8 +152,8 @@ function draw(){
   const step=p.ground&&p.vx?Math.floor(p.x/8)%2*2:0;
   box(x+3,y+19+step,4,3-step,'#222');box(x+11,y+21-step,4,1+step,'#222');
   g.restore();
-  text('Score '+score+'   Lives '+Math.max(lives,0)+'   Level '+(level+1),256,22,16);
-  const msg={start:'Pip’s Big Run',clear:'Level complete!',over:'Game over',win:'You win!'}[state];
+  text('Score '+score+'   Lives '+Math.max(lives,0)+'   Stage '+(level+1)+'/'+LEVELS.length,256,22,16);
+  const msg={start:'Pip’s Big Run',clear:'World cleared!',over:'Game over',win:'Adventure complete!'}[state];
   if(msg){box(0,0,512,288,'#0007');text(msg,256,130,34);text('Tap or press jump to '+(state==='clear'?'continue':'play'),256,170,18)}
 }
 const KEY={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
